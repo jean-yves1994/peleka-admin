@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { UserPlus, Check, Ban, KeyRound, Star, MapPin, Users, AlertTriangle, Eye, EyeOff } from 'lucide-react';
+import { UserPlus, Check, Ban, KeyRound, Star, MapPin, Users, AlertTriangle, Eye, EyeOff, Pencil } from 'lucide-react';
 import TopBar from '@/components/TopBar';
 import DataTable, { FilterBar } from '@/components/DataTable';
 import { RiderBadge } from '@/components/Badge';
@@ -37,6 +37,10 @@ export default function RidersPage() {
     vehicle_type: 'motorcycle', vehicle_plate: '', license_number: '',
   });
   const [saving, setSaving] = useState(false);
+  const [editTarget, setEditTarget] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [editBusy, setEditBusy] = useState(false);
+  const [editErr, setEditErr] = useState('');
   const [createErr, setCreateErr] = useState('');
 
   const [suspendTarget, setSuspendTarget] = useState(null);
@@ -83,6 +87,22 @@ export default function RidersPage() {
     }
   };
 
+  const openEdit = (rider) => {
+    setEditTarget(rider); setEditErr('');
+    setEditForm({ full_name: rider.full_name || '', email: rider.email || '', phone: rider.phone || '', vehicle_type: rider.vehicle_type || 'motorcycle', vehicle_plate: rider.vehicle_plate || '', license_number: rider.license_number || '', national_id: rider.national_id || '' });
+  };
+
+  const saveEdit = async () => {
+    if (!editTarget) return;
+    setEditBusy(true); setEditErr('');
+    try {
+      const payload = { ...editForm, vehicle_plate: editForm.vehicle_plate.trim() || null, license_number: editForm.license_number.trim() || null, national_id: editForm.national_id.trim() || null };
+      const result = await api.patch(`/api/admin/riders/${editTarget.id}`, payload);
+      setRows((current) => current.map((r) => r.id === editTarget.id ? { ...r, ...result.data } : r));
+      setEditTarget(null); load();
+    } catch (e) { setEditErr(e.message || 'Unable to update rider information. Please try again.'); }
+    finally { setEditBusy(false); }
+  };
   const approve = async (id) => { await api.post(`/api/admin/riders/${id}/approve`, {}); load(); };
 
   const openReset = (rider) => { setResetTarget(rider); setResetPassword(''); setResetShow(false); setResetErr(''); setResetDone(false); };
@@ -136,6 +156,7 @@ export default function RidersPage() {
           <Check className="h-3.5 w-3.5" /> Approve
         </button>
       )}
+      <button onClick={(e) => { e.stopPropagation(); openEdit(r); }} className="btn btn-outline flex-1 justify-center sm:flex-none"><Pencil className="h-3.5 w-3.5" /> Edit details</button>
       <button onClick={(e) => { e.stopPropagation(); openReset(r); }} className="btn btn-outline flex-1 justify-center sm:flex-none">
         <KeyRound className="h-3.5 w-3.5" /> Reset password
       </button>
@@ -370,6 +391,25 @@ export default function RidersPage() {
         </form>
       </Modal>
 
+      {/* Edit rider information */}
+      <Modal open={!!editTarget} onClose={() => !editBusy && setEditTarget(null)} title={editTarget ? `Edit rider · ${editTarget.full_name}` : "Edit rider"} size="lg" footer={<>
+        <button onClick={() => setEditTarget(null)} disabled={editBusy} className="btn btn-ghost w-full justify-center sm:w-auto">Cancel</button>
+        <button onClick={saveEdit} disabled={editBusy} className="btn btn-primary w-full justify-center sm:w-auto">{editBusy ? "Saving…" : "Save changes"}</button>
+      </>}>
+        <div className="space-y-3">
+          {editErr && <div className="rounded-lg bg-rose-50 p-2 text-sm text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{editErr}</div>}
+          <div><label className="label">Full name *</label><input required className="input" value={editForm.full_name || ""} onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })} /></div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div><label className="label">Email *</label><input required type="email" className="input" value={editForm.email || ""} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} /></div>
+            <div><label className="label">Phone *</label><input required className="input" value={editForm.phone || ""} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} /></div>
+            <div><label className="label">Vehicle type</label><select className="input" value={editForm.vehicle_type || "motorcycle"} onChange={(e) => setEditForm({ ...editForm, vehicle_type: e.target.value })}><option value="motorcycle">Motorcycle</option><option value="bicycle">Bicycle</option><option value="car">Car</option><option value="van">Van</option></select></div>
+            <div><label className="label">Vehicle plate</label><input className="input" value={editForm.vehicle_plate || ""} onChange={(e) => setEditForm({ ...editForm, vehicle_plate: e.target.value })} /></div>
+            <div><label className="label">License number</label><input className="input" value={editForm.license_number || ""} onChange={(e) => setEditForm({ ...editForm, license_number: e.target.value })} /></div>
+            <div><label className="label">National ID</label><input className="input" value={editForm.national_id || ""} onChange={(e) => setEditForm({ ...editForm, national_id: e.target.value })} /></div>
+          </div>
+          <p className="text-xs text-ink-500 dark:text-ink-400">Password and account status are managed separately.</p>
+        </div>
+      </Modal>
       {/* Reset rider password */}
       <Modal open={!!resetTarget} onClose={() => setResetTarget(null)} title={resetTarget ? `Reset password · ${resetTarget.full_name}` : 'Reset rider password'} footer={
         <>

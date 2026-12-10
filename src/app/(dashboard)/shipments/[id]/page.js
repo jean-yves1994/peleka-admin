@@ -35,6 +35,31 @@ import { money, dateTime, relative, titleCase } from "@/lib/format";
 const ASSIGNABLE = ["online", "approved", "busy"];
 const STATUS_ORDER = { online: 0, approved: 1, busy: 2 };
 
+function PrivateProofImage({ proof }) {
+  const [src, setSrc] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let objectUrl = null;
+    setSrc(""); setFailed(false);
+    api.getBlob(proof.file_url).then((blob) => {
+      if (!active) return;
+      objectUrl = URL.createObjectURL(blob); setSrc(objectUrl);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [proof.file_url]);
+  return (
+    <div className="block group">
+      <button type="button" onClick={() => src && window.open(src, "_blank", "noopener,noreferrer")} disabled={!src} className="block w-full text-left" title={src ? "Open proof photo" : "Loading proof photo"}>
+        <div className="aspect-square bg-ink-100 dark:bg-ink-800 rounded-xl overflow-hidden flex items-center justify-center">
+          {src ? <img src={src} alt={proof.kind} className="w-full h-full object-cover group-hover:scale-105 transition" /> : <span className="px-3 text-center text-xs text-ink-500 dark:text-ink-400">{failed ? "Photo unavailable. Refresh to try again." : "Loading photo…"}</span>}
+        </div>
+      </button>
+      <div className="mt-1 text-xs font-medium">{titleCase(proof.kind)}</div>
+      <div className="text-[10px] text-ink-500 dark:text-ink-400">{dateTime(proof.captured_at)}</div>
+    </div>
+  );
+}
 export default function ShipmentDetailPage() {
   const { id } = useParams();
   const [d, setD] = useState(null);
@@ -346,27 +371,7 @@ export default function ShipmentDetailPage() {
                 </h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {d.proofs.map((p) => (
-                    <a
-                      key={p.id}
-                      href={p.file_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block group"
-                    >
-                      <div className="aspect-square bg-ink-100 dark:bg-ink-800 rounded-xl overflow-hidden">
-                        <img
-                          src={p.file_url}
-                          alt={p.kind}
-                          className="w-full h-full object-cover group-hover:scale-105 transition"
-                        />
-                      </div>
-                      <div className="mt-1 text-xs font-medium">
-                        {titleCase(p.kind)}
-                      </div>
-                      <div className="text-[10px] text-ink-500 dark:text-ink-400">
-                        {dateTime(p.captured_at)}
-                      </div>
-                    </a>
+                    <PrivateProofImage key={p.id} proof={p} />
                   ))}
                 </div>
               </div>

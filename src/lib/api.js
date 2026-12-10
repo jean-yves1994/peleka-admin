@@ -112,8 +112,30 @@ async function core(method, path, body, opts = {}) {
   return json;
 }
 
+async function coreBlob(path) {
+  const url = path.startsWith("https://") || path.startsWith("http://") ? path : BASE + path;
+  const request = (bearer) => fetch(url, {
+    method: "GET",
+    headers: { Accept: "image/*", ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) },
+  });
+  let res = await request(getToken());
+  if (res.status === 401 && getRefreshToken()) {
+    try { res = await request(await refreshOnce()); }
+    catch {
+      clearTokens();
+      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) window.location.href = "/login";
+      throw new ApiError("Your session has expired. Please sign in again.", 401, "UNAUTHORIZED");
+    }
+  }
+  if (!res.ok) {
+    let json = null; try { json = await res.json(); } catch {}
+    throw new ApiError(json?.error?.message || "Unable to load this proof photo. Please try again.", res.status, json?.error?.code, json?.error?.details);
+  }
+  return res.blob();
+}
 export const api = {
   get: (path) => core("GET", path),
+  getBlob: (path) => coreBlob(path),
   post: (path, body) => core("POST", path, body),
   patch: (path, body) => core("PATCH", path, body),
   put: (path, body) => core("PUT", path, body),

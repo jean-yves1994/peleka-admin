@@ -38,6 +38,7 @@ export default function RidersPage() {
   });
   const [saving, setSaving] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
+  const [detailsTarget, setDetailsTarget] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [editBusy, setEditBusy] = useState(false);
   const [editErr, setEditErr] = useState('');
@@ -147,26 +148,21 @@ export default function RidersPage() {
   // Action buttons need to stay reachable on a phone, so they get their own
   // full-width row on the card rather than being squeezed into a table cell.
   const actionButtons = (r) => (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-nowrap items-center justify-end gap-2">
       {r.status === 'pending_approval' && (
         <button
+          type="button"
+          title="Approve rider"
+          aria-label={`Approve ${r.full_name}`}
           onClick={(e) => { e.stopPropagation(); approve(r.id); }}
-          className="btn btn-outline flex-1 justify-center border-emerald-200 text-emerald-700 hover:bg-emerald-50 sm:flex-none dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
-        >
-          <Check className="h-3.5 w-3.5" /> Approve
-        </button>
+          className="btn btn-outline h-9 w-9 shrink-0 justify-center border-emerald-200 p-0 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
+        ><Check className="h-4 w-4" /></button>
       )}
-      <button onClick={(e) => { e.stopPropagation(); openEdit(r); }} className="btn btn-outline flex-1 justify-center sm:flex-none"><Pencil className="h-3.5 w-3.5" /> Edit details</button>
-      <button onClick={(e) => { e.stopPropagation(); openReset(r); }} className="btn btn-outline flex-1 justify-center sm:flex-none">
-        <KeyRound className="h-3.5 w-3.5" /> Reset password
-      </button>
+      <button type="button" title="View rider details" aria-label={`View details for ${r.full_name}`} onClick={(e) => { e.stopPropagation(); setDetailsTarget(r); }} className="btn btn-outline h-9 w-9 shrink-0 justify-center p-0"><Eye className="h-4 w-4" /></button>
+      <button type="button" title="Edit rider details" aria-label={`Edit ${r.full_name}`} onClick={(e) => { e.stopPropagation(); openEdit(r); }} className="btn btn-outline h-9 w-9 shrink-0 justify-center p-0"><Pencil className="h-4 w-4" /></button>
+      <button type="button" title="Reset rider password" aria-label={`Reset password for ${r.full_name}`} onClick={(e) => { e.stopPropagation(); openReset(r); }} className="btn btn-outline h-9 w-9 shrink-0 justify-center p-0"><KeyRound className="h-4 w-4" /></button>
       {r.status !== 'suspended' && (
-        <button
-          onClick={(e) => { e.stopPropagation(); openSuspend(r); }}
-          className="btn btn-outline flex-1 justify-center border-rose-200 text-rose-700 hover:bg-rose-50 sm:flex-none dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-900/30"
-        >
-          <Ban className="h-3.5 w-3.5" /> Suspend
-        </button>
+        <button type="button" title="Suspend rider" aria-label={`Suspend ${r.full_name}`} onClick={(e) => { e.stopPropagation(); openSuspend(r); }} className="btn btn-outline h-9 w-9 shrink-0 justify-center border-rose-200 p-0 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-900/30"><Ban className="h-4 w-4" /></button>
       )}
     </div>
   );
@@ -267,6 +263,7 @@ export default function RidersPage() {
               rows={rows}
               columns={columns}
               keyField="id"
+              onRowClick={setDetailsTarget}
               empty={
                 <EmptyState
                   icon={Users}
@@ -283,9 +280,9 @@ export default function RidersPage() {
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-ink-900 dark:text-ink-100">
+                      <button type="button" onClick={() => setDetailsTarget(r)} className="block max-w-full truncate text-left text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300" aria-label={`View details for ${r.full_name}`}>
                         {r.full_name}
-                      </div>
+                      </button>
                       <div className="truncate text-xs text-ink-500 dark:text-ink-400">
                         {r.email || r.phone}
                       </div>
@@ -323,6 +320,39 @@ export default function RidersPage() {
           )}
         </div>
       </div>
+
+      {/* Rider details */}
+      <Modal open={!!detailsTarget} onClose={() => setDetailsTarget(null)} title={detailsTarget ? detailsTarget.full_name : 'Rider details'} size="lg" footer={
+        <>
+          <button onClick={() => setDetailsTarget(null)} className="btn btn-ghost w-full justify-center sm:w-auto">Close</button>
+          {detailsTarget && <button onClick={() => { const rider = detailsTarget; setDetailsTarget(null); openEdit(rider); }} className="btn btn-primary w-full justify-center sm:w-auto"><Pencil className="h-4 w-4" /> Edit details</button>}
+        </>
+      }>
+        {detailsTarget && (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-ink-50 p-4 dark:bg-ink-800/60">
+              <div><div className="text-xs text-ink-500">Rider status</div><div className="mt-1"><RiderBadge status={detailsTarget.status} /></div></div>
+              <div className="text-right"><div className="text-xs text-ink-500">Completed deliveries</div><div className="mt-1 text-lg font-semibold tabular-nums">{detailsTarget.completed_jobs || 0}</div></div>
+            </div>
+            <section><h3 className="mb-2 text-sm font-semibold">Contact information</h3><dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><dt className="label">Full name</dt><dd className="text-sm">{detailsTarget.full_name || '—'}</dd></div>
+              <div><dt className="label">Email</dt><dd className="break-all text-sm">{detailsTarget.email || '—'}</dd></div>
+              <div><dt className="label">Phone</dt><dd className="text-sm">{detailsTarget.phone || '—'}</dd></div>
+              <div><dt className="label">Last seen</dt><dd className="text-sm">{detailsTarget.last_location_at ? relative(detailsTarget.last_location_at) : 'Never'}</dd></div>
+            </dl></section>
+            <section><h3 className="mb-2 text-sm font-semibold">Vehicle and documents</h3><dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><dt className="label">Vehicle type</dt><dd className="text-sm capitalize">{detailsTarget.vehicle_type || '—'}</dd></div>
+              <div><dt className="label">Vehicle plate</dt><dd className="text-sm">{detailsTarget.vehicle_plate || '—'}</dd></div>
+              <div><dt className="label">Driving license number</dt><dd className="text-sm">{detailsTarget.license_number || '—'}</dd></div>
+              <div><dt className="label">National ID</dt><dd className="text-sm">{detailsTarget.national_id || '—'}</dd></div>
+            </dl></section>
+            <section><h3 className="mb-2 text-sm font-semibold">Performance</h3><dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><dt className="label">Rating</dt><dd className="flex items-center gap-1 text-sm"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{Number(detailsTarget.rating_avg || 0).toFixed(2)} ({detailsTarget.rating_count || 0} ratings)</dd></div>
+              <div><dt className="label">Completed deliveries</dt><dd className="text-sm">{detailsTarget.completed_jobs || 0}</dd></div>
+            </dl></section>
+          </div>
+        )}
+      </Modal>
 
       {/* Create rider */}
       <Modal

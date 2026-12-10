@@ -84,6 +84,7 @@ export default function ShipmentDetailPage() {
       }
     })).then((entries) => {
       if (!cancelled) setProofImages(Object.fromEntries(entries));
+      else objectUrls.forEach((url) => URL.revokeObjectURL(url));
     });
 
     return () => {

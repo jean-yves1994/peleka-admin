@@ -113,7 +113,7 @@ async function core(method, path, body, opts = {}) {
 }
 
 async function coreBlob(path) {
-  const url = /^https?:\\/\\//i.test(path) ? path : BASE + path;
+  const url = path.startsWith("https://") || path.startsWith("http://") ? path : BASE + path;
   const request = (bearer) => fetch(url, {
     method: "GET",
     headers: { Accept: "image/*", ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) },

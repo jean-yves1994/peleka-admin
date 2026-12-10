@@ -372,7 +372,7 @@ export default function ShipmentDetailPage() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {d.proofs.map((p) => (
                     <PrivateProofImage key={p.id} proof={p} />
-                  ))}}
+                  ))}
                 </div>
               </div>
             )}

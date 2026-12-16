@@ -16,8 +16,13 @@ export default function DashboardLayout({ children }) {
     const user = getSavedUser();
     if (!token) { router.replace('/login'); return; }
     if (user?.must_change_password) { router.replace('/change-password'); return; }
+    const adminOnlyPaths = ['/customers', '/pricing', '/reports', '/dispatchers'];
+    if (user?.role !== 'admin' && adminOnlyPaths.some(path => pathname === path || pathname.startsWith(path + '/'))) {
+      router.replace('/dashboard');
+      return;
+    }
     setReady(true);
-  }, [router]);
+  }, [router, pathname]);
 
   useEffect(() => { setSidebarOpen(false); }, [pathname]);
   useEffect(() => {

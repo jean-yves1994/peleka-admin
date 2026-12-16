@@ -80,6 +80,7 @@ export default function DispatchersPage() {
       await api.post(`/api/admin/dispatchers/${resetTarget.id}/reset-password`, { password: resetPassword });
       setResetTarget(null); setResetPassword('');
       setNotice(`Temporary password reset for ${resetTarget.full_name}. They must change it at next login.`);
+      await load();
     } catch (e) { setError(e.message); }
     finally { setResetBusy(false); }
   };

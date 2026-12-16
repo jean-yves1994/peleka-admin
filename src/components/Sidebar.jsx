@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -13,10 +14,10 @@ const NAV = [
     { href: '/shipments', label: 'Shipments', icon: Package },
     { href: '/riders', label: 'Riders', icon: Users },
     { href: '/riders/live-map', label: 'Live map', icon: MapPin },
-    { href: '/customers', label: 'Customers', icon: UserCircle },
+    { href: '/customers', label: 'Customers', icon: UserCircle, adminOnly: true },
     { href: '/complaints', label: 'Complaints', icon: AlertCircle },
   ] },
-  { section: 'Business', items: [
+  { section: 'Business', adminOnly: true, items: [
     { href: '/pricing', label: 'Pricing', icon: DollarSign },
     { href: '/reports', label: 'Reports', icon: BarChart3 },
   ] },
@@ -32,10 +33,10 @@ const NAV = [
 export default function Sidebar({ open = false, onClose = () => {} }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isAdmin = getSavedUser()?.role === 'admin';
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => { setIsAdmin(getSavedUser()?.role === 'admin'); }, []);
   const nav = NAV.filter(group => !group.adminOnly || isAdmin)
-    .map(group => group.section === 'Business' && !isAdmin
-      ? { ...group, items: [] } : group)
+    .map(group => ({ ...group, items: group.items.filter(item => !item.adminOnly || isAdmin) }))
     .filter(group => group.items.length > 0);
   const signOut = () => { clearTokens(); router.replace('/login'); };
 

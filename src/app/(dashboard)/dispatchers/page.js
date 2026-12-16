@@ -40,7 +40,7 @@ export default function DispatchersPage() {
       const params = new URLSearchParams({ page: String(page), pageSize: '20' });
       if (q) params.set('q', q);
       if (status) params.set('status', status);
-      const r = await api.get(\`/api/admin/dispatchers?\${params.toString()}\`);
+      const r = await api.get(`/api/admin/dispatchers?${params.toString()}`);
       setRows(r.data); setMeta(r.meta);
     } catch (e) { setError(e.message); }
     finally { setLoading(false); }
@@ -54,7 +54,7 @@ export default function DispatchersPage() {
   const save = async (e) => {
     e.preventDefault(); setSaving(true); setError(''); setNotice('');
     try {
-      if (editing) await api.patch(\`/api/admin/dispatchers/\${editing.id}\`, { full_name: form.full_name, email: form.email, phone: form.phone });
+      if (editing) await api.patch(`/api/admin/dispatchers/${editing.id}`, { full_name: form.full_name, email: form.email, phone: form.phone });
       else await api.post('/api/admin/dispatchers', form);
       setEditorOpen(false); setNotice(editing ? 'Dispatch account updated.' : 'Dispatch account created. Share the temporary password securely; the employee must change it at first login.');
       await load();
@@ -65,10 +65,10 @@ export default function DispatchersPage() {
   const setAccountStatus = async (row, action) => {
     setError(''); setNotice('');
     const verb = action === 'deactivate' ? 'deactivate' : 'reactivate';
-    if (action === 'deactivate' && !window.confirm(\`Deactivate \${row.full_name}? Their active sessions will be revoked.\`)) return;
+    if (action === 'deactivate' && !window.confirm(`Deactivate ${row.full_name}? Their active sessions will be revoked.`)) return;
     try {
-      await api.post(\`/api/admin/dispatchers/\${row.id}/\${action}\`, {});
-      setNotice(\`Dispatch account \${verb}d.\`);
+      await api.post(`/api/admin/dispatchers/${row.id}/${action}`, {});
+      setNotice(`Dispatch account ${verb}d.`);
       await load();
     } catch (e) { setError(e.message); }
   };
@@ -77,9 +77,9 @@ export default function DispatchersPage() {
     e.preventDefault(); if (!resetTarget) return;
     setResetBusy(true); setError('');
     try {
-      await api.post(\`/api/admin/dispatchers/\${resetTarget.id}/reset-password\`, { password: resetPassword });
+      await api.post(`/api/admin/dispatchers/${resetTarget.id}/reset-password`, { password: resetPassword });
       setResetTarget(null); setResetPassword('');
-      setNotice(\`Temporary password reset for \${resetTarget.full_name}. They must change it at next login.\`);
+      setNotice(`Temporary password reset for ${resetTarget.full_name}. They must change it at next login.`);
     } catch (e) { setError(e.message); }
     finally { setResetBusy(false); }
   };
@@ -87,7 +87,7 @@ export default function DispatchersPage() {
   const columns = [
     { key: 'full_name', label: 'Employee', primary: true, render: r => <div><div className="font-medium">{r.full_name}</div><div className="text-xs text-ink-500">{r.email}</div></div> },
     { key: 'phone', label: 'Phone' },
-    { key: 'status', label: 'Status', render: r => <span className={\`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold \${r.status === 'active' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300'}\`}>{r.status}</span> },
+    { key: 'status', label: 'Status', render: r => <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${r.status === 'active' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300'}`}>{r.status}</span> },
     { key: 'password', label: 'Password', render: r => r.must_change_password ? <span className="text-xs text-amber-700 dark:text-amber-300">Change required</span> : <span className="text-xs text-ink-500">Set</span> },
     { key: 'last_login_at', label: 'Last login', render: r => r.last_login_at ? relative(r.last_login_at) : 'Never' },
     { key: 'actions', label: 'Actions', align: 'right', render: r => <div className="inline-flex gap-1">
@@ -126,7 +126,7 @@ export default function DispatchersPage() {
       </form>
     </Modal>
 
-    <Modal open={!!resetTarget} onClose={() => !resetBusy && setResetTarget(null)} title={resetTarget ? \`Reset password · \${resetTarget.full_name}\` : 'Reset password'} footer={<><button onClick={() => setResetTarget(null)} disabled={resetBusy} className="btn btn-ghost">Cancel</button><button form="dispatch-reset-form" type="submit" disabled={resetBusy} className="btn btn-primary">{resetBusy ? 'Resetting…' : 'Set temporary password'}</button></>}>
+    <Modal open={!!resetTarget} onClose={() => !resetBusy && setResetTarget(null)} title={resetTarget ? `Reset password · ${resetTarget.full_name}` : 'Reset password'} footer={<><button onClick={() => setResetTarget(null)} disabled={resetBusy} className="btn btn-ghost">Cancel</button><button form="dispatch-reset-form" type="submit" disabled={resetBusy} className="btn btn-primary">{resetBusy ? 'Resetting…' : 'Set temporary password'}</button></>}>
       <form id="dispatch-reset-form" onSubmit={reset} className="space-y-3">
         <p className="text-sm text-ink-600 dark:text-ink-300">The employee will be signed out of existing sessions and must change this password at next login.</p>
         <div><label className="label">New temporary password *</label><input required type="password" minLength={8} autoComplete="new-password" className="input" value={resetPassword} onChange={e => setResetPassword(e.target.value)} /><p className="mt-1 text-xs text-ink-500">At least 8 characters, including a letter and a number.</p></div>

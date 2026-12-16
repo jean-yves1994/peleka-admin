@@ -40,7 +40,7 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
   const signOut = () => { clearTokens(); router.replace('/login'); };
 
   return (
-    <aside className={\`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-ink-100 bg-white transition-transform duration-200 ease-out dark:border-ink-800 dark:bg-ink-900 lg:translate-x-0 \${open ? 'translate-x-0' : '-translate-x-full'}\`}>
+    <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-ink-100 bg-white transition-transform duration-200 ease-out dark:border-ink-800 dark:bg-ink-900 lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="flex items-center gap-3 px-6 py-5">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white shadow-pop"><Truck className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
@@ -55,8 +55,8 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
             <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-ink-400 dark:text-ink-500">{group.section}</div>
             {group.items.map(({ href, label, icon: Icon }) => {
               const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href));
-              return <Link key={href} href={href} onClick={onClose} className={\`group mb-0.5 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition \${active ? 'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-pop' : 'text-ink-700 hover:bg-ink-100 dark:text-ink-100 dark:hover:bg-ink-800'}\`}>
-                <Icon className={\`h-4 w-4 shrink-0 \${active ? 'text-white' : 'text-ink-500 group-hover:text-brand-600 dark:text-ink-400 dark:group-hover:text-brand-400'}\`} />
+              return <Link key={href} href={href} onClick={onClose} className={`group mb-0.5 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${active ? 'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-pop' : 'text-ink-700 hover:bg-ink-100 dark:text-ink-100 dark:hover:bg-ink-800'}`}>
+                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-ink-500 group-hover:text-brand-600 dark:text-ink-400 dark:group-hover:text-brand-400'}`} />
                 <span className="truncate">{label}</span>
               </Link>;
             })}

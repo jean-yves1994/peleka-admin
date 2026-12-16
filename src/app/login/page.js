@@ -37,7 +37,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#EEF2F7] p-4 sm:p-6 lg:p-10 dark:bg-ink-950">
-      <button onClick={toggle} aria-label={\`Switch to \${theme === "dark" ? "light" : "dark"} mode\`} className="fixed right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-xl border border-ink-200 bg-white transition hover:bg-ink-50 sm:right-6 sm:top-6 dark:border-ink-800 dark:bg-ink-900 dark:hover:bg-ink-800">
+      <button onClick={toggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} className="fixed right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-xl border border-ink-200 bg-white transition hover:bg-ink-50 sm:right-6 sm:top-6 dark:border-ink-800 dark:bg-ink-900 dark:hover:bg-ink-800">
         {theme === "dark" ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-ink-700" />}
       </button>
       <div className="w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-[0_20px_60px_-15px_rgba(15,23,42,0.15)] dark:bg-ink-900">
@@ -56,7 +56,7 @@ export default function LoginPage() {
               <p className="mt-4 text-center text-[11px] text-ink-500 dark:text-ink-500">Dashboard for admin &amp; dispatch accounts only.</p>
             </div>
           </div>
-          <div className="hidden lg:block"><div className="flex h-full flex-col items-center justify-center rounded-2xl bg-[#F4F7FB] px-8 py-10 dark:bg-ink-950/60"><div className="h-64 w-full max-w-sm"><CourierScene index={slide} /></div><p className="mt-6 max-w-xs whitespace-pre-line text-center text-sm leading-relaxed text-ink-600 dark:text-ink-300">{SLIDES[slide].caption}</p><div className="mt-5 flex items-center gap-2">{SLIDES.map((s,i) => <button key={s.id} onClick={() => setSlide(i)} aria-label={\`Show slide \${i+1}\`} aria-current={i===slide} className={\`h-2 rounded-full transition-all \${i===slide ? "w-6 bg-brand-700 dark:bg-brand-400" : "w-2 bg-ink-300 hover:bg-ink-400 dark:bg-ink-700 dark:hover:bg-ink-600"}\`} />)}</div></div></div>
+          <div className="hidden lg:block"><div className="flex h-full flex-col items-center justify-center rounded-2xl bg-[#F4F7FB] px-8 py-10 dark:bg-ink-950/60"><div className="h-64 w-full max-w-sm"><CourierScene index={slide} /></div><p className="mt-6 max-w-xs whitespace-pre-line text-center text-sm leading-relaxed text-ink-600 dark:text-ink-300">{SLIDES[slide].caption}</p><div className="mt-5 flex items-center gap-2">{SLIDES.map((s,i) => <button key={s.id} onClick={() => setSlide(i)} aria-label={`Show slide ${i+1}`} aria-current={i===slide} className={`h-2 rounded-full transition-all ${i===slide ? "w-6 bg-brand-700 dark:bg-brand-400" : "w-2 bg-ink-300 hover:bg-ink-400 dark:bg-ink-700 dark:hover:bg-ink-600"}`} />)}</div></div></div>
         </div>
       </div>
     </div>

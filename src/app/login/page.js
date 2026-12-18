@@ -27,7 +27,7 @@ export default function LoginPage() {
     try {
       const r = await api.post("/api/auth/login", { email, password });
       const role = r.data.user.role;
-      if (role !== "admin" && role !== "dispatcher") throw new Error("This dashboard is for admin and dispatcher accounts only.");
+      if (role !== "admin" && role !== "dispatcher" && !r.data.user.has_dispatch_access) throw new Error("This dashboard is for admin and dispatcher accounts only.");
       setTokens(r.data);
       saveUser(r.data.user);
       router.replace(r.data.user.must_change_password ? "/change-password" : "/dashboard");

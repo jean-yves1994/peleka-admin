@@ -131,9 +131,9 @@ export default function DispatchersPage() {
       {notice && <div role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">{notice}</div>}
       {error && !editorOpen && <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{error}</div>}
       <form onSubmit={grantAccess} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
-        <div className="min-w-0 flex-1"><label className="label">Grant Dispatch access to an existing customer</label><input className="input" value={existingIdentity} onChange={e => setExistingIdentity(e.target.value)} placeholder="Customer email address or phone number" required /></div>
+        <div className="min-w-0 flex-1"><label className="label">Grant Dispatch access to an existing account</label><input className="input" value={existingIdentity} onChange={e => setExistingIdentity(e.target.value)} placeholder="Customer email address or phone number" required /></div>
         <button type="submit" disabled={grantBusy} className="btn btn-primary">{grantBusy ? 'Granting…' : 'Grant access'}</button>
-        <p className="text-xs text-ink-500 sm:max-w-xs">Their customer login and account remain unchanged. They will use the same credentials for Dispatch.</p>
+        <p className="text-xs text-ink-500 sm:max-w-xs"></p>
       </form>
       <FilterBar>
         <div className="min-w-0 flex-1 sm:min-w-[220px]"><label className="label">Search employees</label><div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" /><input className="input pl-9" placeholder="Name, email or phone…" value={q} onChange={e => { setPage(1); setQ(e.target.value); }} /></div></div>

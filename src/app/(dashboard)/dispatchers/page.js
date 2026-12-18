@@ -29,6 +29,8 @@ export default function DispatchersPage() {
   const [resetTarget, setResetTarget] = useState(null);
   const [resetPassword, setResetPassword] = useState('');
   const [resetBusy, setResetBusy] = useState(false);
+  const [existingIdentity, setExistingIdentity] = useState('');
+  const [grantBusy, setGrantBusy] = useState(false);
 
   useEffect(() => {
     if (getSavedUser()?.role !== 'admin') router.replace('/dashboard');
@@ -47,6 +49,29 @@ export default function DispatchersPage() {
   }, [page, q, status]);
 
   useEffect(() => { load(); }, [load]);
+
+  const grantAccess = async (e) => {
+    e.preventDefault(); setGrantBusy(true); setError(''); setNotice('');
+    try {
+      const value = existingIdentity.trim();
+      const body = value.includes('@') ? { email: value } : { phone: value };
+      const r = await api.post('/api/admin/dispatchers/grant-access', body);
+      setExistingIdentity('');
+      setNotice(r.data?.message || 'Dispatch access granted.');
+      await load();
+    } catch (e) { setError(e.message); }
+    finally { setGrantBusy(false); }
+  };
+
+  const revokeAccess = async (row) => {
+    if (!window.confirm('Revoke Dispatch access for ' + row.full_name + '? Their customer account will remain active.')) return;
+    setError(''); setNotice('');
+    try {
+      await api.post('/api/admin/dispatchers/' + row.id + '/revoke-access', {});
+      setNotice('Dispatch access revoked. The customer account remains active.');
+      await load();
+    } catch (e) { setError(e.message); }
+  };
 
   const openCreate = () => { setEditing(null); setForm(EMPTY_FORM); setError(''); setEditorOpen(true); };
   const openEdit = (row) => { setEditing(row); setForm({ full_name: row.full_name || '', email: row.email || '', phone: row.phone || '', password: '' }); setError(''); setEditorOpen(true); };
@@ -94,7 +119,7 @@ export default function DispatchersPage() {
     { key: 'actions', label: 'Actions', align: 'right', render: r => <div className="inline-flex gap-1">
       <button title="Edit account" onClick={() => openEdit(r)} className="rounded-lg p-2 hover:bg-ink-100 dark:hover:bg-ink-800"><Pencil className="h-4 w-4" /></button>
       <button title="Reset password" onClick={() => { setResetTarget(r); setResetPassword(''); }} className="rounded-lg p-2 hover:bg-ink-100 dark:hover:bg-ink-800"><KeyRound className="h-4 w-4" /></button>
-      {r.status === 'active'
+      {r.role === 'customer' ? <button title="Revoke Dispatch access" onClick={() => revokeAccess(r)} className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"><Ban className="h-4 w-4" /></button> : r.status === 'active'
         ? <button title="Deactivate account" onClick={() => setAccountStatus(r, 'deactivate')} className="rounded-lg p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30"><Ban className="h-4 w-4" /></button>
         : <button title="Reactivate account" onClick={() => setAccountStatus(r, 'reactivate')} className="rounded-lg p-2 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"><CheckCircle2 className="h-4 w-4" /></button>}
     </div> },
@@ -105,6 +130,11 @@ export default function DispatchersPage() {
     <div className="space-y-4 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
       {notice && <div role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">{notice}</div>}
       {error && !editorOpen && <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{error}</div>}
+      <form onSubmit={grantAccess} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
+        <div className="min-w-0 flex-1"><label className="label">Grant Dispatch access to an existing customer</label><input className="input" value={existingIdentity} onChange={e => setExistingIdentity(e.target.value)} placeholder="Customer email address or phone number" required /></div>
+        <button type="submit" disabled={grantBusy} className="btn btn-primary">{grantBusy ? 'Granting…' : 'Grant access'}</button>
+        <p className="text-xs text-ink-500 sm:max-w-xs">Their customer login and account remain unchanged. They will use the same credentials for Dispatch.</p>
+      </form>
       <FilterBar>
         <div className="min-w-0 flex-1 sm:min-w-[220px]"><label className="label">Search employees</label><div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" /><input className="input pl-9" placeholder="Name, email or phone…" value={q} onChange={e => { setPage(1); setQ(e.target.value); }} /></div></div>
         <div className="sm:min-w-[180px]"><label className="label">Account status</label><select className="input" value={status} onChange={e => { setPage(1); setStatus(e.target.value); }}><option value="">All accounts</option><option value="active">Active</option><option value="suspended">Deactivated</option></select></div>

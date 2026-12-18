@@ -117,8 +117,8 @@ export default function DispatchersPage() {
     { key: 'password', label: 'Password', render: r => r.must_change_password ? <span className="text-xs text-amber-700 dark:text-amber-300">Change required</span> : <span className="text-xs text-ink-500">Set</span> },
     { key: 'last_login_at', label: 'Last login', render: r => r.last_login_at ? relative(r.last_login_at) : 'Never' },
     { key: 'actions', label: 'Actions', align: 'right', render: r => <div className="inline-flex gap-1">
-      <button title="Edit account" onClick={() => openEdit(r)} className="rounded-lg p-2 hover:bg-ink-100 dark:hover:bg-ink-800"><Pencil className="h-4 w-4" /></button>
-      <button title="Reset password" onClick={() => { setResetTarget(r); setResetPassword(''); }} className="rounded-lg p-2 hover:bg-ink-100 dark:hover:bg-ink-800"><KeyRound className="h-4 w-4" /></button>
+      {r.role === 'dispatcher' && <button title="Edit account" onClick={() => openEdit(r)} className="rounded-lg p-2 hover:bg-ink-100 dark:hover:bg-ink-800"><Pencil className="h-4 w-4" /></button>}
+      {r.role === 'dispatcher' && <button title="Reset password" onClick={() => { setResetTarget(r); setResetPassword(''); }} className="rounded-lg p-2 hover:bg-ink-100 dark:hover:bg-ink-800"><KeyRound className="h-4 w-4" /></button>}
       {r.role === 'customer' ? <button title="Revoke Dispatch access" onClick={() => revokeAccess(r)} className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"><Ban className="h-4 w-4" /></button> : r.status === 'active'
         ? <button title="Deactivate account" onClick={() => setAccountStatus(r, 'deactivate')} className="rounded-lg p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30"><Ban className="h-4 w-4" /></button>
         : <button title="Reactivate account" onClick={() => setAccountStatus(r, 'reactivate')} className="rounded-lg p-2 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"><CheckCircle2 className="h-4 w-4" /></button>}
